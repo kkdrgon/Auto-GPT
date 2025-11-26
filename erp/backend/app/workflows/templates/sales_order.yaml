@@ -1,0 +1,36 @@
+meta:
+  name: "sales_order"
+  version: "v1"
+  start_state: "draft"
+  description: "标准销售订单审批流"
+states:
+  draft:
+    label: "草稿"
+    owner: "sales"
+  submitted:
+    label: "已提交"
+    owner: "sales"
+  manager_approved:
+    label: "经理审核"
+    owner: "sales_manager"
+  finance_approved:
+    label: "财务审核"
+    owner: "finance"
+  fulfilled:
+    label: "已出库"
+    owner: "warehouse"
+transitions:
+  - name: "提交"
+    from: "draft"
+    to: "submitted"
+  - name: "经理通过"
+    from: "submitted"
+    to: "manager_approved"
+    condition: "payload.get('amount', 0) <= 50000"
+  - name: "财务复核"
+    from: "manager_approved"
+    to: "finance_approved"
+    condition: "payload.get('amount', 0) > 20000"
+  - name: "安排出库"
+    from: "finance_approved"
+    to: "fulfilled"
